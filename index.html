@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>David Jarosz Photography</title>
+  <style>
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box; 
+    }
+    
+    body {
+      background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+      color: #2c3e50;
+      font-family: 'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      position: fixed; 
+      top: 0; 
+      left: 0; 
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 20px 40px;
+      z-index: 100;
+      display: flex; 
+      justify-content: center; 
+      align-items: center;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05);
+    }
+    
+    .header-inner {
+      width: 100%; 
+      max-width: 1200px; 
+      position: relative;
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+    }
+    
+    header h1 { 
+      font-size: 2rem; 
+      font-weight: 700; 
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #2c3e50, #34495e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    nav { 
+      position: absolute; 
+      right: 0; 
+      display: flex; 
+      gap: 32px; 
+    }
+    
+    nav a { 
+      color: #5a6c7d; 
+      text-decoration: none; 
+      font-weight: 500; 
+      font-size: 0.95rem; 
+      transition: all 0.3s ease;
+      padding: 8px 16px;
+      border-radius: 6px;
+      position: relative;
+    }
+    
+    nav a:hover { 
+      color: #2c3e50;
+      background: rgba(44, 62, 80, 0.05);
+      transform: translateY(-1px);
+    }
+
+    /* Main Grid */
+    main {
+      margin-top: 120px; 
+      margin-bottom: 60px;
+      width: 90%; 
+      max-width: 1400px;
+      display: flex; 
+      justify-content: center; 
+      align-items: center;
+    }
+    
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-auto-rows: 220px;
+      gap: 20px;
+      width: 100%;
+      padding: 0;
+    }
+    
+    .photo-grid img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    
+    .photo-grid img:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed; 
+      z-index: 200;
+      top: 0; 
+      left: 0; 
+      width: 100%; 
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(5px);
+      justify-content: center; 
+      align-items: center;
+    }
+    
+    .lightbox img {
+      max-width: 90%; 
+      max-height: 90%; 
+      border-radius: 12px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+    
+    .lightbox:target { 
+      display: flex; 
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) { 
+      .photo-grid { 
+        grid-template-columns: repeat(4, 1fr); 
+        grid-auto-rows: 200px; 
+        gap: 18px;
+      } 
+    }
+    
+    @media (max-width: 900px) { 
+      .photo-grid { 
+        grid-template-columns: repeat(3, 1fr); 
+        grid-auto-rows: 180px; 
+        gap: 16px;
+      } 
+    }
+    
+    @media (max-width: 600px) { 
+      .photo-grid { 
+        grid-template-columns: repeat(2, 1fr); 
+        grid-auto-rows: 160px; 
+        gap: 14px;
+      }
+      
+      header {
+        padding: 16px 20px;
+      }
+      
+      header h1 {
+        font-size: 1.5rem;
+      }
+      
+      nav {
+        gap: 20px;
+      }
+      
+      nav a {
+        font-size: 0.9rem;
+        padding: 6px 12px;
+      }
+    }
+    
+    @media (max-width: 400px) { 
+      .photo-grid { 
+        grid-template-columns: 1fr; 
+        grid-auto-rows: 200px; 
+        gap: 12px;
+      } 
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>David Jarosz Photography</h1>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="photo-grid" id="photoGrid"></div>
+
+    <!-- Lightbox placeholders -->
+    <div id="lightboxContainer"></div>
+  </main>
+
+  <script>
+    const images = [
+      // Film photos
+      "images/FIlm/photo1.jpg", "images/FIlm/photo2.jpg", "images/FIlm/photo3.jpg",
+      "images/FIlm/photo4.jpg", "images/FIlm/photo5.jpg", "images/FIlm/photo6.jpg",
+      "images/FIlm/photo7.jpg", "images/FIlm/photo8.jpg", "images/FIlm/photo9.jpg",
+      "images/FIlm/photo10.jpg", "images/FIlm/photo11.jpg", "images/FIlm/photo12.jpg",
+      "images/FIlm/photo13.jpg", "images/FIlm/photo14.jpg", "images/FIlm/photo15.jpg",
+      "images/FIlm/photo16.jpg", "images/FIlm/photo17.jpg", "images/FIlm/photo18.jpg",
+      "images/FIlm/photo19.jpg", "images/FIlm/photo20.jpg", "images/FIlm/photo21.jpg",
+      "images/FIlm/photo22.jpg", "images/FIlm/photo23.jpg", "images/FIlm/photo24.jpg",
+      "images/FIlm/photo25.jpg", "images/FIlm/photo26.jpg", "images/FIlm/photo27.jpg",
+      "images/FIlm/photo28.jpg", "images/FIlm/photo29.jpg", "images/FIlm/photo30.jpg",
+      "images/FIlm/photo31.jpg", "images/FIlm/photo32.jpg", "images/FIlm/photo33.jpg",
+      "images/FIlm/photo34.jpg", "images/FIlm/photo35.jpg", "images/FIlm/photo36.jpg",
+      "images/FIlm/photo37.jpg", "images/FIlm/photo38.jpg", "images/FIlm/photo39.jpg",
+      "images/FIlm/photo40.jpg", "images/FIlm/photo41.jpg", "images/FIlm/photo42.jpg",
+      "images/FIlm/photo43.jpg", "images/FIlm/photo44.jpg", "images/FIlm/photo45.jpg",
+      "images/FIlm/photo46.jpg", "images/FIlm/photo47.jpg", "images/FIlm/photo48.jpg",
+      "images/FIlm/photo49.jpg", "images/FIlm/photo50.jpg", "images/FIlm/photo51.jpg",
+      "images/FIlm/photo52.jpg", "images/FIlm/photo53.jpg", "images/FIlm/photo54.jpg",
+      "images/FIlm/photo55.jpg", "images/FIlm/photo56.jpg", "images/FIlm/photo57.jpg",
+      "images/FIlm/photo58.jpg", "images/FIlm/photo59.jpg", "images/FIlm/photo60.jpg",
+      "images/FIlm/photo61.jpg", "images/FIlm/photo62.jpg", "images/FIlm/photo63.jpg",
+      "images/FIlm/photo64.jpg", "images/FIlm/photo65.jpg", "images/FIlm/photo66.jpg",
+      "images/FIlm/photo67.jpg", "images/FIlm/photo68.jpg",
+      
+      // Concert photos - BBY
+      "images/Concerts/BBY/photo1.jpg", "images/Concerts/BBY/photo2.jpg", "images/Concerts/BBY/photo3.jpg",
+      "images/Concerts/BBY/photo4.jpg", "images/Concerts/BBY/photo5.jpg", "images/Concerts/BBY/photo6.jpg",
+      "images/Concerts/BBY/photo7.jpg", "images/Concerts/BBY/photo8.jpg", "images/Concerts/BBY/photo9.jpg",
+      "images/Concerts/BBY/photo10.jpg", "images/Concerts/BBY/photo11.jpg", "images/Concerts/BBY/photo12.jpg",
+      "images/Concerts/BBY/photo13.jpg", "images/Concerts/BBY/photo14.jpg", "images/Concerts/BBY/photo15.jpg",
+      "images/Concerts/BBY/photo16.jpg", "images/Concerts/BBY/photo17.jpg", "images/Concerts/BBY/photo18.jpg",
+      "images/Concerts/BBY/photo19.jpg",
+      
+      // Concert photos - Charles Wesley Godwin (sample)
+      "images/Concerts/Charles Wesley Godwin/photo1.jpg", "images/Concerts/Charles Wesley Godwin/photo2.jpg",
+      "images/Concerts/Charles Wesley Godwin/photo3.jpg", "images/Concerts/Charles Wesley Godwin/photo4.jpg",
+      "images/Concerts/Charles Wesley Godwin/photo5.jpg", "images/Concerts/Charles Wesley Godwin/photo6.jpg",
+      "images/Concerts/Charles Wesley Godwin/photo8.jpg", "images/Concerts/Charles Wesley Godwin/photo9.jpg",
+      "images/Concerts/Charles Wesley Godwin/photo10.jpg", "images/Concerts/Charles Wesley Godwin/photo12.jpg",
+      "images/Concerts/Charles Wesley Godwin/photo13.jpg", "images/Concerts/Charles Wesley Godwin/photo14.jpg",
+      "images/Concerts/Charles Wesley Godwin/photo16.jpg", "images/Concerts/Charles Wesley Godwin/photo18.jpg",
+      "images/Concerts/Charles Wesley Godwin/photo20.jpg", "images/Concerts/Charles Wesley Godwin/photo23.jpg",
+      "images/Concerts/Charles Wesley Godwin/photo27.jpg", "images/Concerts/Charles Wesley Godwin/photo29.jpg",
+      "images/Concerts/Charles Wesley Godwin/photo30.jpg", "images/Concerts/Charles Wesley Godwin/photo31.jpg",
+      
+      // Concert photos - Dylan Gossett (photo1 folder)
+      "images/Concerts/photo1/photo2.jpg", "images/Concerts/photo1/photo3.jpg", "images/Concerts/photo1/photo4.jpg",
+      "images/Concerts/photo1/photo5.jpg", "images/Concerts/photo1/photo6.jpg", "images/Concerts/photo1/photo7.jpg",
+      "images/Concerts/photo1/photo8.jpg", "images/Concerts/photo1/photo9.jpg", "images/Concerts/photo1/photo10.jpg",
+      "images/Concerts/photo1/photo11.jpg", "images/Concerts/photo1/photo12.jpg", "images/Concerts/photo1/photo13.jpg",
+      "images/Concerts/photo1/photo14.jpg", "images/Concerts/photo1/photo15.jpg", "images/Concerts/photo1/photo16.jpg",
+      "images/Concerts/photo1/photo17.jpg", "images/Concerts/photo1/photo18.jpg", "images/Concerts/photo1/photo19.jpg",
+      "images/Concerts/photo1/photo20.jpg", "images/Concerts/photo1/photo21.jpg", "images/Concerts/photo1/photo22.jpg",
+      "images/Concerts/photo1/photo23.jpg", "images/Concerts/photo1/photo24.jpg", "images/Concerts/photo1/photo25.jpg",
+      "images/Concerts/photo1/photo26.jpg", "images/Concerts/photo1/photo27.jpg", "images/Concerts/photo1/photo28.jpg",
+      "images/Concerts/photo1/photo29.jpg", "images/Concerts/photo1/photo30.jpg", "images/Concerts/photo1/photo31.jpg",
+      "images/Concerts/photo1/photo32.jpg", "images/Concerts/photo1/photo33.jpg", "images/Concerts/photo1/photo34.jpg",
+      "images/Concerts/photo1/photo35.jpg", "images/Concerts/photo1/photo36.jpg", "images/Concerts/photo1/photo37.jpg",
+      "images/Concerts/photo1/photo38.jpg", "images/Concerts/photo1/photo39.jpg", "images/Concerts/photo1/photo40.jpg",
+      "images/Concerts/photo1/photo41.jpg", "images/Concerts/photo1/photo42.jpg", "images/Concerts/photo1/photo43.jpg",
+      "images/Concerts/photo1/photo44.jpg", "images/Concerts/photo1/photo45.jpg", "images/Concerts/photo1/photo46.jpg",
+      "images/Concerts/photo1/photo47.jpg", "images/Concerts/photo1/photo48.jpg", "images/Concerts/photo1/photo49.jpg",
+      "images/Concerts/photo1/photo50.jpg", "images/Concerts/photo1/photo51.jpg", "images/Concerts/photo1/photo52.jpg",
+      "images/Concerts/photo1/photo53.jpg", "images/Concerts/photo1/photo54.jpg", "images/Concerts/photo1/photo55.jpg",
+      "images/Concerts/photo1/photo56.jpg", "images/Concerts/photo1/photo57.jpg", "images/Concerts/photo1/photo58.jpg",
+      "images/Concerts/photo1/photo59.jpg", "images/Concerts/photo1/photo60.jpg", "images/Concerts/photo1/photo61.jpg",
+      "images/Concerts/photo1/photo62.jpg", "images/Concerts/photo1/photo63.jpg", "images/Concerts/photo1/photo64.jpg",
+      "images/Concerts/photo1/photo65.jpg", "images/Concerts/photo1/photo66.jpg", "images/Concerts/photo1/photo67.jpg",
+      "images/Concerts/photo1/photo68.jpg", "images/Concerts/photo1/photo69.jpg", "images/Concerts/photo1/photo70.jpg",
+      "images/Concerts/photo1/photo71.jpg", "images/Concerts/photo1/photo72.jpg", "images/Concerts/photo1/photo73.jpg",
+      "images/Concerts/photo1/photo74.jpg",
+      
+      // Concert photos - Mt.Joy (photo2 folder)
+      "images/Concerts/photo2/photo3.jpg", "images/Concerts/photo2/photo4.jpg", "images/Concerts/photo2/photo5.jpg",
+      "images/Concerts/photo2/photo6.jpg", "images/Concerts/photo2/photo7.jpg", "images/Concerts/photo2/photo8.jpg",
+      "images/Concerts/photo2/photo9.jpg", "images/Concerts/photo2/photo10.jpg", "images/Concerts/photo2/photo11.jpg",
+      "images/Concerts/photo2/photo12.jpg", "images/Concerts/photo2/photo13.jpg", "images/Concerts/photo2/photo14.jpg",
+      "images/Concerts/photo2/photo15.jpg", "images/Concerts/photo2/photo16.jpg", "images/Concerts/photo2/photo17.jpg",
+      "images/Concerts/photo2/photo18.jpg", "images/Concerts/photo2/photo19.jpg", "images/Concerts/photo2/photo20.jpg",
+      "images/Concerts/photo2/photo21.jpg", "images/Concerts/photo2/photo22.jpg", "images/Concerts/photo2/photo23.jpg",
+      "images/Concerts/photo2/photo24.jpg", "images/Concerts/photo2/photo25.jpg", "images/Concerts/photo2/photo26.jpg",
+      "images/Concerts/photo2/photo27.jpg", "images/Concerts/photo2/photo28.jpg", "images/Concerts/photo2/photo29.jpg",
+      "images/Concerts/photo2/photo30.jpg", "images/Concerts/photo2/photo31.jpg", "images/Concerts/photo2/photo32.jpg",
+      "images/Concerts/photo2/photo33.jpg", "images/Concerts/photo2/photo34.jpg", "images/Concerts/photo2/photo35.jpg",
+      "images/Concerts/photo2/photo36.jpg", "images/Concerts/photo2/photo37.jpg", "images/Concerts/photo2/photo38.jpg",
+      "images/Concerts/photo2/photo39.jpg", "images/Concerts/photo2/photo40.jpg", "images/Concerts/photo2/photo41.jpg",
+      "images/Concerts/photo2/photo42.jpg", "images/Concerts/photo2/photo43.jpg", "images/Concerts/photo2/photo44.jpg",
+      "images/Concerts/photo2/photo45.jpg", "images/Concerts/photo2/photo46.jpg", "images/Concerts/photo2/photo47.jpg",
+      "images/Concerts/photo2/photo48.jpg", "images/Concerts/photo2/photo49.jpg", "images/Concerts/photo2/photo50.jpg",
+      "images/Concerts/photo2/photo51.jpg", "images/Concerts/photo2/photo52.jpg", "images/Concerts/photo2/photo53.jpg",
+      "images/Concerts/photo2/photo54.jpg", "images/Concerts/photo2/photo55.jpg", "images/Concerts/photo2/photo56.jpg",
+      "images/Concerts/photo2/photo57.jpg", "images/Concerts/photo2/photo58.jpg", "images/Concerts/photo2/photo59.jpg",
+      
+      // Concert photos - Royel Otis
+      "images/Concerts/Royel Otis/untitled-20.jpg", "images/Concerts/Royel Otis/untitled-21.jpg",
+      "images/Concerts/Royel Otis/untitled-22.jpg", "images/Concerts/Royel Otis/untitled-23.jpg",
+      "images/Concerts/Royel Otis/untitled-24.jpg", "images/Concerts/Royel Otis/untitled-25.jpg",
+      "images/Concerts/Royel Otis/untitled-26.jpg", "images/Concerts/Royel Otis/untitled-27.jpg",
+      "images/Concerts/Royel Otis/untitled-28.jpg", "images/Concerts/Royel Otis/untitled-29.jpg",
+      "images/Concerts/Royel Otis/untitled-30.jpg", "images/Concerts/Royel Otis/untitled-31.jpg",
+      "images/Concerts/Royel Otis/untitled-32.jpg", "images/Concerts/Royel Otis/untitled-33.jpg",
+      "images/Concerts/Royel Otis/untitled-34.jpg", "images/Concerts/Royel Otis/untitled-35.jpg",
+      "images/Concerts/Royel Otis/untitled-36.jpg", "images/Concerts/Royel Otis/untitled-37.jpg",
+      "images/Concerts/Royel Otis/untitled-38.jpg", "images/Concerts/Royel Otis/untitled-39.jpg",
+      "images/Concerts/Royel Otis/untitled-40.jpg", "images/Concerts/Royel Otis/untitled-41.jpg",
+      "images/Concerts/Royel Otis/untitled-42.jpg"
+    ];
+
+    // Shuffle and pick first 10
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    shuffle(images);
+    const selected = images.slice(0, 10);
+    const grid = document.getElementById("photoGrid");
+    const lightboxContainer = document.getElementById("lightboxContainer");
+
+    selected.forEach((src, idx) => {
+      const id = `img${idx+1}`;
+
+      // Add image to grid
+      const a = document.createElement("a");
+      a.href = `#${id}`;
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = `photo ${idx+1}`;
+      a.appendChild(img);
+      grid.appendChild(a);
+
+      // Add lightbox
+      const lb = document.createElement("div");
+      lb.id = id;
+      lb.className = "lightbox";
+      const lbLink = document.createElement("a");
+      lbLink.href = "#";
+      const lbImg = document.createElement("img");
+      lbImg.src = src;
+      lbLink.appendChild(lbImg);
+      lb.appendChild(lbLink);
+      lightboxContainer.appendChild(lb);
+    });
+  </script>
+</body>
+</html>
